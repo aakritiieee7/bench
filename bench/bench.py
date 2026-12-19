@@ -87,11 +87,9 @@ class Bench(Base, Validator):
 
 	@property
 	def excluded_apps(self) -> List:
-		try:
-			with open(self.excluded_apps_txt) as f:
-				return f.read().strip().split("\n")
-		except Exception:
-			return []
+		from bench.app import get_excluded_apps
+
+		return get_excluded_apps(self.name)
 
 	@property
 	def sites(self) -> List:

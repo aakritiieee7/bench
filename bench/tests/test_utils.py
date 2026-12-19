@@ -2,14 +2,27 @@ import os
 import shutil
 import subprocess
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
-from bench.app import App
+from bench.app import App, get_excluded_apps
 from bench.bench import Bench
 from bench.exceptions import InvalidRemoteException
 from bench.utils import is_valid_frappe_branch
 
 
 class TestUtils(unittest.TestCase):
+	def test_excluded_apps(self):
+		with TemporaryDirectory() as root:
+			sites = Path(root) / "sites"
+			sites.mkdir()
+			bench = Bench(root)
+			self.assertEqual(bench.excluded_apps, [])
+			(sites / "excluded_apps.txt").write_text("erp next\n  hrms  \n\nmy_app\n")
+			expected = ["erpnext", "hrms", "my_app"]
+			self.assertEqual(bench.excluded_apps, expected)
+			self.assertEqual(get_excluded_apps(root), expected)
+
 	def test_app_utils(self):
 		git_url = "https://github.com/frappe/frappe"
 		branch = "develop"
